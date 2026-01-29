@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Виселица - Русская версия</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0d1b2a, #1b263b);
+            color: white;
+            min-height: 100vh;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 900px;
+            width: 100%;
+            background: rgba(30, 39, 58, 0.9);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            border: 2px solid #415a77;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #415a77;
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #e63946, #f4a261);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            font-size: 1.3rem;
+            opacity: 0.9;
+            color: #a8dadc;
+        }
+
+        .game-info {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 25px;
+            background: rgba(13, 27, 42, 0.8);
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid #415a77;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .info-box {
+            text-align: center;
+            flex: 1;
+            min-width: 150px;
+            padding: 10px;
+        }
+
+        .info-label {
+            font-size: 1rem;
+            opacity: 0.8;
+            margin-bottom: 8px;
+            color: #a8dadc;
+        }
+
+        .info-value {
+            font-size: 2.2rem;
+            font-weight: bold;
+            color: #f4a261;
+            text-shadow: 0 0 10px rgba(244, 162, 97, 0.3);
+        }
+
+        .hint-box {
+            background: rgba(42, 157, 143, 0.2);
+            border-left: 5px solid #2a9d8f;
+            padding: 18px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .hint-icon {
+            font-size: 2rem;
+            color: #2a9d8f;
+        }
+
+        .hint-text {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #e9c46a;
+        }
+
+        .word-display {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 35px;
+            flex-wrap: wrap;
+            padding: 20px;
+            background: rgba(13, 27, 42, 0.6);
+            border-radius: 15px;
+            min-height: 120px;
+            align-items: center;
+        }
+
+        .letter-box {
+            min-width: 60px;
+            height: 80px;
+            border-bottom: 5px solid #e63946;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.8rem;
+            font-weight: bold;
+            color: transparent;
+            position: relative;
+            transition: all 0.3s ease;
+            margin: 5px;
+            padding: 0 10px;
+        }
+
+        .letter-box.revealed {
+            color: #2a9d8f;
+            animation: revealLetter 0.5s ease forwards;
+            text-shadow: 0 0 15px rgba(42, 157, 143, 0.7);
+        }
+
+        @keyframes revealLetter {
+            0% { transform: scale(0) rotate(-20deg); color: transparent; }
+            50% { transform: scale(1.2) rotate(5deg); }
+            100% { transform: scale(1) rotate(0); color: #2a9d8f; }
+        }
+
+        .hangman-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 35px;
+            padding: 25px;
+            background: rgba(13, 27, 42, 0.8);
+            border-radius: 20px;
+            border: 2px solid #415a77;
+            position: relative;
+        }
+
+        .hangman-title {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            color: #f4a261;
+            font-weight: 700;
+        }
+
+        .hangman-drawing {
+            position: relative;
+            width: 300px;
+            height: 350px;
+            margin-bottom: 20px;
+        }
+
+        /* Улучшенная виселица с реалистичным человеком */
+        .gallows {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+        }
+
+        .base {
+            position: absolute;
+            height: 15px;
+            background: #8d6e63;
+            bottom: 0;
+            left: 40px;
+            right: 40px;
+            border-radius: 5px;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.3);
+        }
+
+        .vertical-pole {
+            position: absolute;
+            width: 12px;
+            height: 270px;
+            background: #6d4c41;
+            left: 80px;
+            bottom: 15px;
+            border-radius: 5px;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.3);
+        }
+
+        .horizontal-pole {
+            position: absolute;
+            width: 160px;
+            height: 12px;
+            background: #6d4c41;
+            left: 80px;
+            top: 50px;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
+
+        .support-beam {
+            position: absolute;
+            width: 12px;
+            height: 50px;
+            background: #6d4c41;
+            left: 80px;
+            top: 50px;
+            transform: rotate(45deg);
+            transform-origin: top left;
+            border-radius: 5px;
+        }
+
+        .rope {
+            position: absolute;
+            width: 3px;
+            height: 60px;
+            background: linear-gradient(to bottom, #5d4037, #3e2723);
+            left: 235px;
+            top: 62px;
+            display: none;
+            border-radius: 1px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.5);
+        }
+
+        /* Улучшенный человечек - более реалистичный */
+        .head {
+            position: absolute;
+            width: 65px;
+            height: 65px;
+            border-radius: 50%;
+            background: #ffccbc;
+            left: 202.5px;
+            top: 122px;
+            display: none;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+            border: 2px solid #d7ccc8;
+            z-index: 2;
+        }
+
+        .body {
+            position: absolute;
+            width: 10px;
+            height: 110px;
+            background: #2196f3;
+            left: 230px;
+            top: 187px;
+            display: none;
+            border-radius: 5px;
+            box-shadow: 0 0 8px rgba(33, 150, 243, 0.5);
+            z-index: 1;
+        }
+
+        .left-arm, .right-arm {
+            position: absolute;
+            width: 10px;
+            height: 80px;
+            background: #2196f3;
+            display: none;
+            border-radius: 5px;
+            box-shadow: 0 0 8px rgba(33, 150, 243, 0.5);
+            z-index: 1;
+        }
+
+        .left-arm {
+            left: 200px;
+            top: 200px;
+            transform: rotate(40deg);
+            transform-origin: top right;
+        }
+
+        .right-arm {
+            left: 230px;
+            top: 200px;
+            transform: rotate(-40deg);
+            transform-origin: top left;
+        }
+
+        .left-leg, .right-leg {
+            position: absolute;
+            width: 10px;
+            height: 90px;
+            background: #1565c0;
+            display: none;
+            border-radius: 5px;
+            box-shadow: 0 0 8px rgba(21, 101, 192, 0.5);
+            z-index: 1;
+        }
+
+        .left-leg {
+            left: 215px;
+            top: 290px;
+            transform: rotate(20deg);
+            transform-origin: top right;
+        }
+
+        .right-leg {
+            left: 225px;
+            top: 290px;
+            transform: rotate(-20deg);
+            transform-origin: top left;
+        }
+
+        .show {
+            display: block !important;
+            animation: appear 0.5s ease;
+        }
+
+        @keyframes appear {
+            0% { opacity: 0; transform: scale(0.8) translateY(-10px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .hangman-status {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #e9c46a;
+            text-align: center;
+            margin-top: 10px;
+            min-height: 40px;
+        }
+
+        .keyboard {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(13, 27, 42, 0.8);
+            border-radius: 15px;
+            border: 1px solid #415a77;
+        }
+
+        .keyboard-row {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .keyboard-key {
+            min-width: 55px;
+            height: 55px;
+            font-size: 1.6rem;
+            font-weight: bold;
+            background: rgba(65, 90, 119, 0.7);
+            border: 2px solid #778da9;
+            color: white;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 10px;
+        }
+
+        .keyboard-key:hover:not(.used) {
+            background: rgba(96, 126, 162, 0.8);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .keyboard-key.correct {
+            background: linear-gradient(45deg, #2a9d8f, #1d7873);
+            border-color: #2a9d8f;
+            color: white;
+            cursor: default;
+            transform: scale(0.95);
+        }
+
+        .keyboard-key.wrong {
+            background: linear-gradient(45deg, #e63946, #c1121f);
+            border-color: #e63946;
+            color: white;
+            cursor: default;
+            text-decoration: line-through;
+            transform: scale(0.95);
+        }
+
+        .keyboard-key.used {
+            cursor: default;
+            opacity: 0.8;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 18px 35px;
+            font-size: 1.4rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 220px;
+            justify-content: center;
+        }
+
+        .btn-new-game {
+            background: linear-gradient(45deg, #2a9d8f, #1d7873);
+            color: white;
+            box-shadow: 0 5px 15px rgba(42, 157, 143, 0.4);
+        }
+
+        .btn-new-game:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(42, 157, 143, 0.6);
+            background: linear-gradient(45deg, #1d7873, #2a9d8f);
+        }
+
+        .message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: linear-gradient(135deg, #1b263b, #0d1b2a);
+            padding: 50px;
+            border-radius: 25px;
+            text-align: center;
+            z-index: 100;
+            width: 90%;
+            max-width: 600px;
+            transition: transform 0.5s ease;
+            border: 3px solid;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+        }
+
+        .message.show {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .message.win {
+            border-color: #2a9d8f;
+            box-shadow: 0 0 40px rgba(42, 157, 143, 0.5);
+        }
+
+        .message.lose {
+            border-color: #e63946;
+            box-shadow: 0 0 40px rgba(230, 57, 70, 0.5);
+        }
+
+        .message-title {
+            font-size: 3.5rem;
+            margin-bottom: 25px;
+            font-weight: 800;
+        }
+
+        .message.win .message-title {
+            color: #2a9d8f;
+            text-shadow: 0 0 20px rgba(42, 157, 143, 0.5);
+        }
+
+        .message.lose .message-title {
+            color: #e63946;
+            text-shadow: 0 0 20px rgba(230, 57, 70, 0.5);
+        }
+
+        .message-word {
+            font-size: 3rem;
+            color: #e9c46a;
+            margin: 25px 0;
+            word-break: break-word;
+            font-weight: 700;
+            text-shadow: 0 0 15px rgba(233, 196, 106, 0.5);
+        }
+
+        .message-text {
+            font-size: 1.6rem;
+            margin-bottom: 40px;
+            color: #a8dadc;
+        }
+
+        .message-btn {
+            padding: 18px 50px;
+            font-size: 1.5rem;
+            background: linear-gradient(45deg, #f4a261, #e76f51);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(244, 162, 97, 0.4);
+        }
+
+        .message-btn:hover {
+            background: linear-gradient(45deg, #e76f51, #f4a261);
+            transform: scale(1.05);
+            box-shadow: 0 10px 25px rgba(244, 162, 97, 0.6);
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 99;
+            display: none;
+        }
+
+        .overlay.show {
+            display: block;
+        }
+
+        .stats {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 1.1rem;
+            color: #a8dadc;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .letter-box {
+                min-width: 45px;
+                height: 65px;
+                font-size: 2.2rem;
+            }
+            
+            .keyboard-key {
+                min-width: 45px;
+                height: 45px;
+                font-size: 1.4rem;
+            }
+            
+            .btn {
+                padding: 15px 25px;
+                font-size: 1.2rem;
+                min-width: 180px;
+            }
+            
+            .hangman-drawing {
+                width: 260px;
+                height: 300px;
+            }
+            
+            .message {
+                padding: 30px;
+            }
+            
+            .message-title {
+                font-size: 2.8rem;
+            }
+            
+            .message-word {
+                font-size: 2.5rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .letter-box {
+                min-width: 35px;
+                height: 55px;
+                font-size: 1.8rem;
+                margin: 3px;
+            }
+            
+            .keyboard-key {
+                min-width: 35px;
+                height: 35px;
+                font-size: 1.2rem;
+            }
+            
+            .game-info {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .info-box {
+                min-width: 100%;
+            }
+            
+            .hangman-drawing {
+                width: 220px;
+                height: 260px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>ВИСЕЛИЦА</h1>
+            <p class="subtitle">Угадай слово по-русски!</p>
+        </header>
+        
+        <div class="game-info">
+            <div class="info-box">
+                <div class="info-label">ОСТАЛОСЬ ПОПЫТОК</div>
+                <div class="info-value" id="attempts-left">7</div>
+            </div>
+            <div class="info-box">
+                <div class="info-label">УГАДАННЫХ БУКВ</div>
+                <div class="info-value" id="correct-letters">0</div>
+            </div>
+            <div class="info-box">
+                <div class="info-label">НЕПРАВИЛЬНЫХ БУКВ</div>
+                <div class="info-value" id="wrong-letters">0</div>
+            </div>
+        </div>
+        
+        <div class="hint-box">
+            <div class="hint-icon">
+                <i class="fas fa-lightbulb"></i>
+            </div>
+            <div class="hint-text" id="hint-text">Категория слова: ...</div>
+        </div>
+        
+        <div class="word-display" id="word-display">
+            <!-- Буквы будут загружены здесь -->
+        </div>
+        
+        <div class="hangman-container">
+            <div class="hangman-title">ВИСЕЛИЦА</div>
+            <div class="hangman-drawing">
+                <!-- Улучшенная виселица -->
+                <div class="gallows">
+                    <div class="base"></div>
+                    <div class="vertical-pole"></div>
+                    <div class="horizontal-pole"></div>
+                    <div class="support-beam"></div>
+                    <div class="rope" id="rope"></div>
+                    <div class="head" id="head"></div>
+                    <div class="body" id="body"></div>
+                    <div class="left-arm" id="left-arm"></div>
+                    <div class="right-arm" id="right-arm"></div>
+                    <div class="left-leg" id="left-leg"></div>
+                    <div class="right-leg" id="right-leg"></div>
+                </div>
+            </div>
+            <div class="hangman-status" id="hangman-status">Пока опасности нет 😊</div>
+        </div>
+        
+        <div class="keyboard" id="keyboard">
+            <!-- Клавиатура будет загружена здесь -->
+        </div>
+        
+        <div class="controls">
+            <button class="btn btn-new-game" id="new-game-btn">
+                <i class="fas fa-redo-alt"></i> НОВАЯ ИГРА
+            </button>
+        </div>
+        
+        <div class="stats">
+            Играйте и развивайте словарный запас! Уже сыграно игр: <span id="games-played">0</span>
+        </div>
+    </div>
+    
+    <!-- Сообщение о победе/проигрыше -->
+    <div class="overlay" id="overlay"></div>
+    <div class="message" id="message">
+        <h2 class="message-title" id="message-title">ВЫ ВЫИГРАЛИ!</h2>
+        <div class="message-word" id="message-word">КОМПЬЮТЕР</div>
+        <p class="message-text" id="message-text">Поздравляем! Вы угадали слово за 6 попыток.</p>
+        <button class="message-btn" id="message-btn">НОВАЯ ИГРА</button>
+    </div>
+
+    <!-- Аудио элементы -->
+    <audio id="correct-sound" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-correct-answer-tone-2870.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="wrong-sound" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-wrong-answer-fail-notification-946.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="win-sound" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-winning-chimes-2015.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="lose-sound" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-sad-game-over-trombone-471.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        // Большая коллекция русских слов (100+ слов)
+        const words = [
+            { word: "КОМПЬЮТЕР", hint: "Электронное устройство", category: "ТЕХНОЛОГИИ" },
+            { word: "ПРОГРАММИСТ", hint: "Создает программы", category: "ПРОФЕССИЯ" },
+            { word: "ТЕЛЕФОН", hint: "Средство связи", category: "ТЕХНОЛОГИИ" },
+            { word: "ИНТЕРНЕТ", hint: "Всемирная сеть", category: "ТЕХНОЛОГИИ" },
+            { word: "СОБАКА", hint: "Домашнее животное", category: "ЖИВОТНЫЕ" },
+            { word: "КОШКА", hint: "Пушистый питомец", category: "ЖИВОТНЫЕ" },
+            { word: "СТОЛИЦА", hint: "Главный город", category: "ГЕОГРАФИЯ" },
+            { word: "МОСКВА", hint: "Столица России", category: "ГОРОДА" },
+            { word: "ПИТЕР", hint: "Город на Неве", category: "ГОРОДА" },
+            { word: "УНИВЕРСИТЕТ", hint: "Высшее учебное заведение", category: "ОБРАЗОВАНИЕ" },
+            { word: "БИБЛИОТЕКА", hint: "Место с книгами", category: "ОБРАЗОВАНИЕ" },
+            { word: "МУЗЕЙ", hint: "Хранилище истории", category: "КУЛЬТУРА" },
+            { word: "ТЕАТР", hint: "Место для спектаклей", category: "КУЛЬТУРА" },
+            { word: "КИНО", hint: "Искусство движущихся изображений", category: "РАЗВЛЕЧЕНИЯ" },
+            { word: "МУЗЫКА", hint: "Искусство звуков", category: "ИСКУССТВО" },
+            { word: "ЖИВОПИСЬ", hint: "Искусство рисования", category: "ИСКУССТВО" },
+            { word: "ФУТБОЛ", hint: "Популярный вид спорта", category: "СПОРТ" },
+            { word: "ХОККЕЙ", hint: "Игра на льду", category: "СПОРТ" },
+            { word: "БАСКЕТБОЛ", hint: "Игра с мячом и кольцом", category: "СПОРТ" },
+            { word: "ВОЛЕЙБОЛ", hint: "Игра через сетку", category: "СПОРТ" },
+            { word: "ПЛАНЕТА", hint: "Небесное тело", category: "КОСМОС" },
+            { word: "СОЛНЦЕ", hint: "Звезда нашей системы", category: "КОСМОС" },
+            { word: "ЛУНА", hint: "Спутник Земли", category: "КОСМОС" },
+            { word: "ГОРА", hint: "Высокая возвышенность", category: "ГЕОГРАФИЯ" },
+            { word: "РЕКА", hint: "Водный поток", category: "ГЕОГРАФИЯ" },
+            { word: "ОКЕАН", hint: "Большой водоем", category: "ГЕОГРАФИЯ" },
+            { word: "ЛЕС", hint: "Множество деревьев", category: "ПРИРОДА" },
+            { word: "ПОЛЕ", hint: "Открытая местность", category: "ПРИРОДА" },
+            { word: "ЦВЕТОК", hint: "Растение с лепестками", category: "РАСТЕНИЯ" },
+            { word: "ДЕРЕВО", hint: "Многолетнее растение", category: "РАСТЕНИЯ" },
+            { word: "ЯБЛОКО", hint: "Фрукт", category: "ФРУКТЫ" },
+            { word: "АПЕЛЬСИН", hint: "Цитрусовый фрукт", category: "ФРУКТЫ" },
+            { word: "БАНАН", hint: "Тропический фрукт", category: "ФРУКТЫ" },
+            { word: "ПОМИДОР", hint: "Овощ красного цвета", category: "ОВОЩИ" },
+            { word: "ОГУРЕЦ", hint: "Зеленый овощ", category: "ОВОЩИ" },
+            { word: "КАРТОФЕЛЬ", hint: "Клубненосное растение", category: "ОВОЩИ" },
+            { word: "МОЛОКО", hint: "Продукт от коровы", category: "ПРОДУКТЫ" },
+            { word: "ХЛЕБ", hint: "Выпечка из муки", category: "ПРОДУКТЫ" },
+            { word: "СЫР", hint: "Молочный продукт", category: "ПРОДУКТЫ" },
+            { word: "МАШИНА", hint: "Транспортное средство", category: "ТРАНСПОРТ" },
+            { word: "САМОЛЕТ", hint: "Воздушный транспорт", category: "ТРАНСПОРТ" },
+            { word: "ПОЕЗД", hint: "Железнодорожный транспорт", category: "ТРАНСПОРТ" },
+            { word: "КОРАБЛЬ", hint: "Морское судно", category: "ТРАНСПОРТ" },
+            { word: "ВЕЛОСИПЕД", hint: "Двухколесный транспорт", category: "ТРАНСПОРТ" },
+            { word: "ДОКТОР", hint: "Медицинский работник", category: "ПРОФЕССИЯ" },
+            { word: "УЧИТЕЛЬ", hint: "Преподаватель", category: "ПРОФЕССИЯ" },
+            { word: "ИНЖЕНЕР", hint: "Технический специалист", category: "ПРОФЕССИЯ" },
+            { word: "ПОВАР", hint: "Готовит еду", category: "ПРОФЕССИЯ" },
+            { word: "ПИЛОТ", hint: "Управляет самолетом", category: "ПРОФЕССИЯ" },
+            { word: "КОСМОНАВТ", hint: "Покоритель космоса", category: "ПРОФЕССИЯ" },
+            { word: "АКТЕР", hint: "Играет роли", category: "ПРОФЕССИЯ" },
+            { word: "ПИСАТЕЛЬ", hint: "Создает книги", category: "ПРОФЕССИЯ" },
+            { word: "ХУДОЖНИК", hint: "Создает картины", category: "ПРОФЕССИЯ" },
+            { word: "МАТЕМАТИКА", hint: "Наука о числах", category: "НАУКА" },
+            { word: "ФИЗИКА", hint: "Наука о природе", category: "НАУКА" },
+            { word: "ХИМИЯ", hint: "Наука о веществах", category: "НАУКА" },
+            { word: "БИОЛОГИЯ", hint: "Наука о живом", category: "НАУКА" },
+            { word: "ИСТОРИЯ", hint: "Наука о прошлом", category: "НАУКА" },
+            { word: "ГЕОГРАФИЯ", hint: "Наука о Земле", category: "НАУКА" },
+            { word: "КОНСТИТУЦИЯ", hint: "Основной закон", category: "ПРАВО" },
+            { word: "ПРЕЗИДЕНТ", hint: "Глава государства", category: "ПОЛИТИКА" },
+            { word: "ПРАВИТЕЛЬСТВО", hint: "Орган управления", category: "ПОЛИТИКА" },
+            { word: "ПАРЛАМЕНТ", hint: "Законодательный орган", category: "ПОЛИТИКА" },
+            { word: "ДЕМОКРАТИЯ", hint: "Народовластие", category: "ПОЛИТИКА" },
+            { word: "СВОБОДА", hint: "Отсутствие ограничений", category: "ПОНЯТИЯ" },
+            { word: "СЧАСТЬЕ", hint: "Состояние радости", category: "ПОНЯТИЯ" },
+            { word: "ЛЮБОВЬ", hint: "Сильное чувство", category: "ПОНЯТИЯ" },
+            { word: "ДРУЖБА", hint: "Взаимная привязанность", category: "ПОНЯТИЯ" },
+            { word: "УВАЖЕНИЕ", hint: "Почтительное отношение", category: "ПОНЯТИЯ" },
+            { word: "ЧЕСТНОСТЬ", hint: "Качество правдивого человека", category: "ПОНЯТИЯ" },
+            { word: "МУЖЕСТВО", hint: "Храбрость, отвага", category: "ПОНЯТИЯ" },
+            { word: "ТЕРПЕНИЕ", hint: "Способность ждать", category: "ПОНЯТИЯ" },
+            { word: "МУДРОСТЬ", hint: "Глубокий ум", category: "ПОНЯТИЯ" },
+            { word: "КРАСОТА", hint: "Эстетическая гармония", category: "ПОНЯТИЯ" },
+            { word: "ИСКУССТВО", hint: "Творческое выражение", category: "КУЛЬТУРА" },
+            { word: "ЛИТЕРАТУРА", hint: "Письменное творчество", category: "КУЛЬТУРА" },
+            { word: "ПОЭЗИЯ", hint: "Стихотворное творчество", category: "КУЛЬТУРА" },
+            { word: "СКАЗКА", hint: "Вымышленная история", category: "ЛИТЕРАТУРА" },
+            { word: "РОМАН", hint: "Большое прозаическое произведение", category: "ЛИТЕРАТУРА" },
+            { word: "РАССКАЗ", hint: "Короткое произведение", category: "ЛИТЕРАТУРА" },
+            { word: "КОМЕДИЯ", hint: "Веселое произведение", category: "ТЕАТР" },
+            { word: "ТРАГЕДИЯ", hint: "Печальное произведение", category: "ТЕАТР" },
+            { word: "ДРАМА", hint: "Серьезное произведение", category: "ТЕАТР" },
+            { word: "БАЛЕТ", hint: "Танцевальное искусство", category: "ТЕАТР" },
+            { word: "ОПЕРА", hint: "Музыкальный спектакль", category: "ТЕАТР" },
+            { word: "КИНОТЕАТР", hint: "Место для просмотра фильмов", category: "РАЗВЛЕЧЕНИЯ" },
+            { word: "РЕСТОРАН", hint: "Место для питания", category: "РАЗВЛЕЧЕНИЯ" },
+            { word: "КАФЕ", hint: "Небольшой ресторан", category: "РАЗВЛЕЧЕНИЯ" },
+            { word: "ПАРК", hint: "Место для отдыха", category: "ОТДЫХ" },
+            { word: "СКВЕР", hint: "Небольшой парк", category: "ОТДЫХ" },
+            { word: "СТАДИОН", hint: "Спортивное сооружение", category: "СПОРТ" },
+            { word: "БАССЕЙН", hint: "Сооружение для плавания", category: "СПОРТ" },
+            { word: "КАНИКУЛЫ", hint: "Перерыв в учебе", category: "ОБРАЗОВАНИЕ" },
+            { word: "ЭКЗАМЕН", hint: "Проверка знаний", category: "ОБРАЗОВАНИЕ" },
+            { word: "ЗАЧЕТ", hint: "Форма контроля", category: "ОБРАЗОВАНИЕ" },
+            { word: "ДИПЛОМ", hint: "Документ об образовании", category: "ОБРАЗОВАНИЕ" },
+            { word: "СТИПЕНДИЯ", hint: "Денежное пособие студенту", category: "ОБРАЗОВАНИЕ" },
+            { word: "ЭКОНОМИКА", hint: "Хозяйственная деятельность", category: "НАУКА" },
+            { word: "ФИНАНСЫ", hint: "Денежные отношения", category: "НАУКА" },
+            { word: "БИЗНЕС", hint: "Предпринимательская деятельность", category: "ЭКОНОМИКА" },
+            { word: "КОМПАНИЯ", hint: "Предприятие, фирма", category: "ЭКОНОМИКА" },
+            { word: "БАНК", hint: "Финансовое учреждение", category: "ЭКОНОМИКА" },
+            { word: "ВАЛЮТА", hint: "Денежная единица", category: "ЭКОНОМИКА" }
+        ];
+
+        // Русский алфавит
+        const alphabet = [
+            'А', 'Б', 'В', 'Г', 'Д', 'Е', 'Ё', 'Ж', 'З', 'И', 
+            'Й', 'К', 'Л', 'М', 'Н', 'О', 'П', 'Р', 'С', 'Т', 
+            'У', 'Ф', 'Х', 'Ц', 'Ч', 'Ш', 'Щ', 'Ъ', 'Ы', 'Ь', 
+            'Э', 'Ю', 'Я'
+        ];
+
+        // Система истории игр
+        let gameHistory = [];
+        let usedWords = new Set();
+        let totalGamesPlayed = 0;
+
+        // Функция для получения случайного слова
+        function getRandomWord() {
+            // Если использовано много слов, очищаем историю
+            if (usedWords.size > words.length * 0.7) {
+                usedWords.clear();
+            }
+            
+            let availableWords = words.filter(word => !usedWords.has(word.word));
+            
+            // Если все слова использованы, сбрасываем
+            if (availableWords.length === 0) {
+                usedWords.clear();
+                availableWords = words;
+            }
+            
+            const randomIndex = Math.floor(Math.random() * availableWords.length);
+            const selectedWord = availableWords[randomIndex];
+            usedWords.add(selectedWord.word);
+            
+            return selectedWord;
+        }
+
+        // Игровое состояние
+        let currentWord = "";
+        let currentHint = "";
+        let currentCategory = "";
+        let guessedLetters = [];
+        let wrongLetters = [];
+        let attemptsLeft = 7;
+        let gameOver = false;
+
+        // DOM элементы
+        const wordDisplay = document.getElementById('word-display');
+        const hintText = document.getElementById('hint-text');
+        const keyboard = document.getElementById('keyboard');
+        const attemptsLeftEl = document.getElementById('attempts-left');
+        const correctLettersEl = document.getElementById('correct-letters');
+        const wrongLettersEl = document.getElementById('wrong-letters');
+        const hangmanParts = ['rope', 'head', 'body', 'left-arm', 'right-arm', 'left-leg', 'right-leg'];
+        const newGameBtn = document.getElementById('new-game-btn');
+        const message = document.getElementById('message');
+        const messageTitle = document.getElementById('message-title');
+        const messageWord = document.getElementById('message-word');
+        const messageText = document.getElementById('message-text');
+        const messageBtn = document.getElementById('message-btn');
+        const overlay = document.getElementById('overlay');
+        const gamesPlayedEl = document.getElementById('games-played');
+
+        // Аудио элементы
+        const correctSound = document.getElementById('correct-sound');
+        const wrongSound = document.getElementById('wrong-sound');
+        const winSound = document.getElementById('win-sound');
+        const loseSound = document.getElementById('lose-sound');
+
+        // Воспроизведение звука
+        function playSound(sound) {
+            sound.currentTime = 0;
+            sound.play().catch(e => console.log("Ошибка аудио: ", e));
+        }
+
+        // Новая игра
+        function newGame() {
+            // Получаем случайное слово
+            const selectedWord = getRandomWord();
+            currentWord = selectedWord.word;
+            currentHint = selectedWord.hint;
+            currentCategory = selectedWord.category;
+            
+            // Сброс игрового состояния
+            guessedLetters = [];
+            wrongLetters = [];
+            attemptsLeft = 7;
+            gameOver = false;
+            
+            // Обновление интерфейса
+            updateDisplay();
+            createKeyboard();
+            hideMessage();
+            
+            // Скрытие частей виселицы
+            hangmanParts.forEach(part => {
+                document.getElementById(part).classList.remove('show');
+            });
+            
+            // Обновление подсказки
+            hintText.textContent = `Категория слова: ${currentCategory}`;
+            
+            // Обновление игровой информации
+            updateGameInfo();
+            
+            // Обновление статуса виселицы
+            updateHangmanStatus();
+            
+            // Увеличиваем счетчик игр
+            totalGamesPlayed++;
+            gamesPlayedEl.textContent = totalGamesPlayed;
+        }
+
+        // Отображение слова
+        function updateDisplay() {
+            wordDisplay.innerHTML = '';
+            
+            for (let i = 0; i < currentWord.length; i++) {
+                const letter = currentWord[i];
+                const letterBox = document.createElement('div');
+                letterBox.className = 'letter-box';
+                letterBox.id = `letter-${i}`;
+                
+                // Если буква угадана
+                if (guessedLetters.includes(letter)) {
+                    letterBox.textContent = letter;
+                    letterBox.classList.add('revealed');
+                }
+                
+                wordDisplay.appendChild(letterBox);
+            }
+        }
+
+        // Создание клавиатуры
+        function createKeyboard() {
+            keyboard.innerHTML = '';
+            
+            // Распределение по строкам
+            const rows = [
+                alphabet.slice(0, 11),
+                alphabet.slice(11, 22),
+                alphabet.slice(22, 33)
+            ];
+            
+            rows.forEach(row => {
+                const rowElement = document.createElement('div');
+                rowElement.className = 'keyboard-row';
+                
+                row.forEach(letter => {
+                    const key = document.createElement('div');
+                    key.className = 'keyboard-key';
+                    key.textContent = letter;
+                    key.id = `key-${letter}`;
+                    
+                    // Если буква уже использована
+                    if (guessedLetters.includes(letter) || wrongLetters.includes(letter)) {
+                        key.classList.add('used');
+                        if (guessedLetters.includes(letter)) {
+                            key.classList.add('correct');
+                        } else {
+                            key.classList.add('wrong');
+                        }
+                    }
+                    
+                    // Обработчик клика
+                    key.addEventListener('click', () => handleLetterClick(letter));
+                    
+                    rowElement.appendChild(key);
+                });
+                
+                keyboard.appendChild(rowElement);
+            });
+        }
+
+        // Обработка нажатия буквы
+        function handleLetterClick(letter) {
+            if (gameOver) return;
+            
+            // Если буква уже использована
+            if (guessedLetters.includes(letter) || wrongLetters.includes(letter)) {
+                return;
+            }
+            
+            // Если буква есть в слове
+            if (currentWord.includes(letter)) {
+                guessedLetters.push(letter);
+                document.getElementById(`key-${letter}`).classList.add('correct', 'used');
+                
+                // Звук правильного ответа
+                playSound(correctSound);
+                
+                // Анимация открытия буквы
+                revealLetter(letter);
+                
+                // Проверка победы
+                checkWin();
+            } else {
+                // Неправильная буква
+                wrongLetters.push(letter);
+                attemptsLeft--;
+                document.getElementById(`key-${letter}`).classList.add('wrong', 'used');
+                
+                // Звук неправильного ответа
+                playSound(wrongSound);
+                
+                // Показ части виселицы
+                showHangmanPart();
+                
+                // Проверка проигрыша
+                checkLose();
+            }
+            
+            // Обновление информации
+            updateGameInfo();
+            updateHangmanStatus();
+        }
+
+        // Анимация открытия буквы
+        function revealLetter(letter) {
+            for (let i = 0; i < currentWord.length; i++) {
+                if (currentWord[i] === letter) {
+                    const letterBox = document.getElementById(`letter-${i}`);
+                    setTimeout(() => {
+                        letterBox.textContent = letter;
+                        letterBox.classList.add('revealed');
+                    }, 100 * i);
+                }
+            }
+        }
+
+        // Показ части виселицы (7 попыток)
+        function showHangmanPart() {
+            const wrongCount = wrongLetters.length;
+            if (wrongCount <= hangmanParts.length) {
+                const partId = hangmanParts[wrongCount - 1];
+                document.getElementById(partId).classList.add('show');
+            }
+        }
+
+        // Обновление статуса виселицы (7 шагов)
+        function updateHangmanStatus() {
+            const statusEl = document.getElementById('hangman-status');
+            const statuses = [
+                "Пока опасности нет 😊",
+                "Появилась веревка 😯",
+                "Появилась голова 😟",
+                "Появилось тело 😰",
+                "Появилась левая рука 😥",
+                "Появилась правая рука 😱",
+                "Появилась левая нога 😨",
+                "Появилась правая нога - ВЫ ПРОИГРАЛИ! 😵"
+            ];
+            
+            const index = 7 - attemptsLeft;
+            statusEl.textContent = statuses[index];
+        }
+
+        // Обновление игровой информации
+        function updateGameInfo() {
+            attemptsLeftEl.textContent = attemptsLeft;
+            correctLettersEl.textContent = guessedLetters.length;
+            wrongLettersEl.textContent = wrongLetters.length;
+        }
+
+        // Проверка победы
+        function checkWin() {
+            // Проверяем, все ли буквы угаданы
+            for (let i = 0; i < currentWord.length; i++) {
+                if (!guessedLetters.includes(currentWord[i])) {
+                    return;
+                }
+            }
+            
+            // Если все буквы угаданы
+            gameOver = true;
+            playSound(winSound);
+            
+            // Сохраняем результат
+            gameHistory.push({
+                word: currentWord,
+                win: true,
+                attempts: 7 - attemptsLeft,
+                date: new Date().toLocaleDateString()
+            });
+            
+            setTimeout(() => showMessage(true), 500);
+        }
+
+        // Проверка проигрыша
+        function checkLose() {
+            if (attemptsLeft <= 0) {
+                gameOver = true;
+                playSound(loseSound);
+                
+                // Сохраняем результат
+                gameHistory.push({
+                    word: currentWord,
+                    win: false,
+                    attempts: 7,
+                    date: new Date().toLocaleDateString()
+                });
+                
+                setTimeout(() => showMessage(false), 500);
+            }
+        }
+
+        // Показать сообщение
+        function showMessage(isWin) {
+            if (isWin) {
+                messageTitle.textContent = "ВЫ ВЫИГРАЛИ!";
+                message.classList.remove('lose');
+                message.classList.add('win');
+                messageText.textContent = `Поздравляем! Вы угадали слово "${currentHint}" за ${7 - attemptsLeft} неправильных попыток.`;
+            } else {
+                messageTitle.textContent = "ВЫ ПРОИГРАЛИ!";
+                message.classList.remove('win');
+                message.classList.add('lose');
+                messageText.textContent = `К сожалению, вы не угадали слово "${currentHint}".`;
+            }
+            
+            messageWord.textContent = currentWord;
+            
+            // Показ сообщения
+            overlay.classList.add('show');
+            setTimeout(() => {
+                message.classList.add('show');
+            }, 100);
+        }
+
+        // Скрыть сообщение
+        function hideMessage() {
+            message.classList.remove('show');
+            overlay.classList.remove('show');
+        }
+
+        // Обработчики кнопок
+        newGameBtn.addEventListener('click', newGame);
+        messageBtn.addEventListener('click', () => {
+            hideMessage();
+            newGame();
+        });
+
+        // Поддержка клавиатуры
+        document.addEventListener('keydown', (e) => {
+            if (gameOver) return;
+            
+            const key = e.key.toUpperCase();
+            
+            // Управляющие клавиши
+            if (key === 'ENTER' || key === ' ') {
+                newGame();
+                return;
+            }
+            
+            // Проверка, есть ли буква в алфавите
+            if (alphabet.includes(key)) {
+                handleLetterClick(key);
+            }
+        });
+
+        // Инициализация игры
+        newGame();
+        
+        // Сохранение статистики в localStorage
+        try {
+            const savedStats = localStorage.getItem('hangmanStats');
+            if (savedStats) {
+                const stats = JSON.parse(savedStats);
+                totalGamesPlayed = stats.totalGames || 0;
+                gamesPlayedEl.textContent = totalGamesPlayed;
+            }
+            
+            // Сохранение статистики при изменении
+            setInterval(() => {
+                const stats = {
+                    totalGames: totalGamesPlayed,
+                    gameHistory: gameHistory.slice(-20) // Сохраняем последние 20 игр
+                };
+                localStorage.setItem('hangmanStats', JSON.stringify(stats));
+            }, 5000);
+        } catch (e) {
+            console.log("Не удалось сохранить статистику");
+        }
+    </script>
+</body>
+</html>
